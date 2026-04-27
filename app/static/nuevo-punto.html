@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Nuevo Punto</title>
+    <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+
+<div class="container">
+    <h1>Registrar Punto</h1>
+
+    <form id="formPunto">
+        <label>Nombre</label>
+        <input type="text" id="nombre" required>
+
+        <label>Descripción</label>
+        <textarea id="descripcion"></textarea>
+
+        <label>Categoría</label>
+        <select id="categoria"></select>
+
+        <label>Latitud</label>
+        <input type="number" step="any" id="latitud" required>
+
+        <label>Longitud</label>
+        <input type="number" step="any" id="longitud" required>
+
+        <button type="submit">Guardar</button>
+    </form>
+
+    <br>
+    <a class="btn" href="/dashboard">Volver</a>
+</div>
+
+<script>
+async function cargarCategorias() {
+    const res = await fetch('/categorias');
+    const data = await res.json();
+
+    const select = document.getElementById('categoria');
+
+    data.forEach(cat => {
+        const option = document.createElement('option');
+        option.value = cat.id;
+        option.textContent = cat.nombre;
+        select.appendChild(option);
+    });
+}
+
+document.getElementById('formPunto').addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    const body = {
+        nombre: document.getElementById('nombre').value,
+        descripcion: document.getElementById('descripcion').value,
+        categoria_id: parseInt(document.getElementById('categoria').value),
+        latitud: parseFloat(document.getElementById('latitud').value),
+        longitud: parseFloat(document.getElementById('longitud').value),
+        estado: "activo"
+    };
+
+    await fetch('/puntos', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+    });
+
+    alert("Punto guardado correctamente");
+    window.location.href = "/dashboard";
+});
+
+cargarCategorias();
+</script>
+
+</body>
+</html>

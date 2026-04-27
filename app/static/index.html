@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>GeoTrack - Mapa de Puntos</title>
+
+    <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css"/>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #0f172a;
+            color: white;
+        }
+
+        header {
+            padding: 15px 25px;
+            background: #020617;
+            border-bottom: 2px solid #38bdf8;
+        }
+
+        header h1 {
+            margin: 0;
+            color: #38bdf8;
+        }
+
+        header p {
+            margin: 5px 0 0;
+            color: #cbd5e1;
+        }
+
+        #map {
+            height: calc(100vh - 85px);
+            width: 100%;
+        }
+
+        .popup-title {
+            font-weight: bold;
+            color: #0f172a;
+            font-size: 15px;
+        }
+
+        .popup-text {
+            color: #334155;
+            font-size: 13px;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>GeoTrack</h1>
+    <p>Sistema de Registro y Seguimiento de Puntos de Interés</p>
+</header>
+
+<div id="map"></div>
+
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
+<script>
+    const map = L.map('map').setView([14.6349, -90.5069], 8);
+
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '© OpenStreetMap'
+    }).addTo(map);
+
+    async function cargarPuntos() {
+        try {
+            const response = await fetch('/puntos');
+            const puntos = await response.json();
+
+            for (const punto of puntos) {
+                const marker = L.marker([punto.latitud, punto.longitud]).addTo(map);
+
+                let actividadesHTML = "<i>Sin actividades</i>";
+
+                try {
+                    const resAct = await fetch(`/puntos/${punto.id}/actividades`);
+                    const dataAct = await resAct.json();
+
+                    if (dataAct.actividades && dataAct.actividades.length > 0) {
+                        actividadesHTML = "<ul>";
+
+                        dataAct.actividades.forEach(a => {
+                            actividadesHTML += `
+                                <li>
+                                    <b>${a.tipo}</b>: ${a.descripcion}
+                                    <br><small>${a.responsable || 'Sin responsable'}</small>
+                                </li>
+                            `;
+                        });
+
+                        actividadesHTML += "</ul>";
+                    }
+                } catch (error) {
+                    console.error("Error cargando actividades:", error);
+                }
+
+                marker.bindPopup(`
+                    <div class="popup-title">${punto.nombre}</div>
+                    <div class="popup-text">
+                        <b>Categoría:</b> ${punto.categoria}<br>
+                        <b>Estado:</b> ${punto.estado}<br>
+                        <b>Descripción:</b> ${punto.descripcion || 'Sin descripción'}<br>
+                        <b>Lat:</b> ${punto.latitud}<br>
+                        <b>Lng:</b> ${punto.longitud}<br><br>
+                        <b>Actividades:</b><br>
+                        ${actividadesHTML}
+                    </div>
+                `);
+            }
+
+        } catch (error) {
+            console.error('Error cargando puntos:', error);
+            alert('No se pudieron cargar los puntos desde la API');
+        }
+    }
+
+    cargarPuntos();
+</script>
+
+</body>
+</html>

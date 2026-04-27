@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>GeoTrack - Dashboard</title>
+    <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+
+<div class="container">
+    <h1>GeoTrack</h1>
+    <p>Sistema de Registro y Seguimiento de Puntos de Interés</p>
+
+    <a class="btn" href="/logout">Cerrar sesión</a>
+
+    <div class="menu">
+        <div class="card">
+            <h3>🗺️ Mapa</h3>
+            <p>Visualizar puntos registrados en mapa interactivo.</p>
+            <a class="btn" href="/mapa">Abrir mapa</a>
+        </div>
+
+        <div class="card">
+            <h3>📍 Registrar punto</h3>
+            <p>Agregar nuevos puntos de interés con coordenadas.</p>
+            <a class="btn" href="/puntos/nuevo">Nuevo punto</a>
+        </div>
+
+        <div class="card">
+            <h3>📝 Actividades</h3>
+            <p>Registrar visitas, inspecciones o mantenimientos.</p>
+            <a class="btn" href="/actividades/form">Registrar actividad</a>
+        </div>
+
+        <div class="card">
+            <h3>📋 Listado</h3>
+            <p>Consultar puntos registrados en tabla.</p>
+            <a class="btn" href="/listado">Ver listado</a>
+        </div>
+
+        <div class="card">
+            <h3>⚙️ API Técnica</h3>
+            <p>Documentación Swagger para pruebas REST.</p>
+            <a class="btn" href="/docs">Abrir API</a>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

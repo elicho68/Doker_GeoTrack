@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Registrar Actividad</title>
+    <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+
+<div class="container">
+    <h1>Registrar Actividad</h1>
+    <p>Registra visitas, inspecciones, mantenimientos o seguimientos sobre un punto.</p>
+
+    <form id="formActividad">
+        <label>Punto de interés</label>
+        <select id="punto" required></select>
+
+        <label>Tipo de actividad</label>
+        <select id="tipo" required>
+            <option value="Visita">Visita</option>
+            <option value="Inspección">Inspección</option>
+            <option value="Mantenimiento">Mantenimiento</option>
+            <option value="Seguimiento">Seguimiento</option>
+            <option value="Incidente">Incidente</option>
+        </select>
+
+        <label>Descripción</label>
+        <textarea id="descripcion" required></textarea>
+
+        <label>Responsable</label>
+        <input type="text" id="responsable" placeholder="Ej. Técnico, supervisor, estudiante">
+
+        <button type="submit">Guardar actividad</button>
+    </form>
+
+    <br>
+    <a class="btn" href="/dashboard">Volver</a>
+</div>
+
+<script>
+async function cargarPuntos() {
+    const res = await fetch('/puntos');
+    const puntos = await res.json();
+
+    const select = document.getElementById('punto');
+
+    puntos.forEach(p => {
+        const option = document.createElement('option');
+        option.value = p.id;
+        option.textContent = `${p.id} - ${p.nombre} (${p.categoria})`;
+        select.appendChild(option);
+    });
+}
+
+document.getElementById('formActividad').addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    const body = {
+        punto_id: parseInt(document.getElementById('punto').value),
+        tipo: document.getElementById('tipo').value,
+        descripcion: document.getElementById('descripcion').value,
+        responsable: document.getElementById('responsable').value
+    };
+
+    const res = await fetch('/actividades', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+    });
+
+    if (res.ok) {
+        alert("Actividad guardada correctamente");
+        window.location.href = "/dashboard";
+    } else {
+        alert("Error al guardar la actividad");
+    }
+});
+
+cargarPuntos();
+</script>
+
+</body>
+</html>

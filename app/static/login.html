@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>GeoTrack - Login</title>
+    <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+
+<div class="login-card">
+    <h1>GeoTrack</h1>
+    <p>Ingreso al sistema</p>
+
+    <div id="error" class="error" style="display:none;">
+        Usuario o contraseña incorrectos
+    </div>
+
+    <form method="post" action="/login">
+        <label>Usuario</label>
+        <input type="text" name="usuario" required>
+
+        <label>Contraseña</label>
+        <input type="password" name="password" required>
+
+        <button type="submit">Ingresar</button>
+    </form>
+</div>
+
+<script>
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("error") === "1") {
+        document.getElementById("error").style.display = "block";
+    }
+</script>
+
+</body>
+</html>

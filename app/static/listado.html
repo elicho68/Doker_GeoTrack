@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Listado de Puntos</title>
+    <link rel="stylesheet" href="/static/styles.css">
+
+    <style>
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            background: #020617;
+        }
+
+        th, td {
+            padding: 12px;
+            border-bottom: 1px solid #334155;
+            text-align: left;
+        }
+
+        th {
+            background: #0f172a;
+            color: #38bdf8;
+        }
+
+        tr:hover {
+            background: #1e293b;
+        }
+
+        .btn-small {
+            padding: 6px 10px;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Listado de Puntos</h1>
+
+    <input type="text" id="busqueda" placeholder="Buscar por nombre..." />
+
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Nombre</th>
+                <th>Categoría</th>
+                <th>Estado</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody id="tabla"></tbody>
+    </table>
+
+    <br>
+    <a class="btn" href="/dashboard">Volver</a>
+</div>
+
+<script>
+let puntosGlobal = [];
+
+async function cargarTabla() {
+    const res = await fetch('/puntos');
+    puntosGlobal = await res.json();
+
+    renderTabla(puntosGlobal);
+}
+
+function renderTabla(data) {
+    const tbody = document.getElementById('tabla');
+    tbody.innerHTML = "";
+
+    data.forEach(p => {
+        const row = `
+            <tr>
+                <td>${p.id}</td>
+                <td>${p.nombre}</td>
+                <td>${p.categoria}</td>
+                <td>${p.estado}</td>
+                <td>
+                    <button class="btn btn-small" onclick="verActividades(${p.id})">
+                        Ver actividades
+                    </button>
+                </td>
+            </tr>
+        `;
+        tbody.innerHTML += row;
+    });
+}
+
+async function verActividades(id) {
+    const res = await fetch(`/puntos/${id}/actividades`);
+    const data = await res.json();
+
+    if (data.actividades.length === 0) {
+        alert("Este punto no tiene actividades");
+        return;
+    }
+
+    let texto = `Actividades del punto: ${data.punto.nombre}\n\n`;
+
+    data.actividades.forEach(a => {
+        texto += `• ${a.tipo}: ${a.descripcion} (${a.responsable || 'N/A'})\n`;
+    });
+
+    alert(texto);
+}
+
+document.getElementById("busqueda").addEventListener("input", (e) => {
+    const valor = e.target.value.toLowerCase();
+
+    const filtrados = puntosGlobal.filter(p =>
+        p.nombre.toLowerCase().includes(valor)
+    );
+
+    renderTabla(filtrados);
+});
+
+cargarTabla();
+</script>
+
+</body>
+</html>
